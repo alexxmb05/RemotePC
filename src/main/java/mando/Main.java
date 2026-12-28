@@ -19,12 +19,28 @@ public class Main {
         teclaPlayPause(2, 0xB3);
     }
 
+    @PostMapping("/api/voldown")
+    public void bajarVolumen() {
+        teclaBajarVolumen(0, 0xAE);
+        teclaBajarVolumen(2,0xAE);
+    }
+
     private void teclaPlayPause(int accion, int codigo) {
         WinUser.INPUT in = new WinUser.INPUT();
         in.type = new WinDef.DWORD(WinUser.INPUT.INPUT_KEYBOARD);
         in.input.setType("ki");
         in.input.ki.wVk = new WinDef.WORD(codigo);
         in.input.ki.dwFlags = new WinDef.DWORD(accion);
+        User32.INSTANCE.SendInput(new WinDef.DWORD(1),
+                (WinUser.INPUT[]) in.toArray(1), in.size());
+    }
+
+    private void teclaBajarVolumen(int action, int codigo) {
+        WinUser.INPUT in = new WinUser.INPUT();
+        in.type = new WinDef.DWORD(WinUser.INPUT.INPUT_KEYBOARD);
+        in.input.setType("ki");
+        in.input.ki.wVk = new WinDef.WORD(codigo);
+        in.input.ki.dwFlags = new WinDef.DWORD(action);
         User32.INSTANCE.SendInput(new WinDef.DWORD(1),
                 (WinUser.INPUT[]) in.toArray(1), in.size());
     }
