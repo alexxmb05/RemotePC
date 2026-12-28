@@ -25,6 +25,12 @@ public class Main {
         teclaBajarVolumen(2,0xAE);
     }
 
+    @PostMapping("/api/volup")
+    public void subirvolumen() {
+        teclaSubirVolumen(0, 0xAF);
+        teclaSubirVolumen(2, 0xAF);
+    }
+
     private void teclaPlayPause(int accion, int codigo) {
         WinUser.INPUT in = new WinUser.INPUT();
         in.type = new WinDef.DWORD(WinUser.INPUT.INPUT_KEYBOARD);
@@ -36,6 +42,16 @@ public class Main {
     }
 
     private void teclaBajarVolumen(int action, int codigo) {
+        WinUser.INPUT in = new WinUser.INPUT();
+        in.type = new WinDef.DWORD(WinUser.INPUT.INPUT_KEYBOARD);
+        in.input.setType("ki");
+        in.input.ki.wVk = new WinDef.WORD(codigo);
+        in.input.ki.dwFlags = new WinDef.DWORD(action);
+        User32.INSTANCE.SendInput(new WinDef.DWORD(1),
+                (WinUser.INPUT[]) in.toArray(1), in.size());
+    }
+
+    private void teclaSubirVolumen(int action, int codigo) {
         WinUser.INPUT in = new WinUser.INPUT();
         in.type = new WinDef.DWORD(WinUser.INPUT.INPUT_KEYBOARD);
         in.input.setType("ki");
