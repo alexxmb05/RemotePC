@@ -22,6 +22,9 @@ public class Main {
             case "play" -> 0xB3;
             case "volup" -> 0xAF;
             case "voldown" -> 0xAE;
+            case "nextsong" -> 0xb0;
+            case "prevsong" -> 0xB1;
+            case "mute" -> 0xAD;
             default -> throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Acción no válida");
         };
