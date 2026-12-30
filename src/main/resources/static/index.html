@@ -57,7 +57,6 @@
             }
 
             /* Botones generales */
-
             button {
                 display: grid;
                 place-items: center;
@@ -87,7 +86,6 @@
             }
 
             /* Control de reproducción */
-
             .media-dial {
                 position: relative;
                 display: grid;
@@ -140,7 +138,6 @@
             }
 
             /* Volumen lateral */
-
             .volume-heading {
                 margin: 0 0 8px;
                 text-align: center;
@@ -171,7 +168,6 @@
             }
 
             /* Estado */
-
             .player-state {
                 margin: 24px 0 0;
                 padding-top: 16px;
@@ -216,6 +212,68 @@
                     height: 18px;
                 }
             }
+
+            /* Control de brillo lateral */
+            .brightness p {
+                margin: 0 0 10px;
+                color: #aaaaaa;
+                font-size: 13px;
+            }
+
+            .brightness-controls button {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+            }
+
+            .brightness-controls > svg {
+                color: #cccccc;
+            }
+            .controls-area {
+                grid-template-columns: 50px minmax(0, 1fr) 50px;
+                gap: 12px;
+            }
+
+            .brightness-symbol {
+                min-height: 44px;
+                display: grid;
+                place-items: center;
+                color: #aaaaaa;
+            }
+
+            .brightness-symbol svg {
+                width: 21px;
+                height: 21px;
+            }
+
+            @media (max-width: 350px) {
+                .controls-area {
+                    grid-template-columns: 44px minmax(0, 1fr) 44px;
+                    gap: 6px;
+                }
+            }
+
+            .controls-area {
+                align-items: center;
+            }
+
+            .side-control {
+                position: relative;
+                align-self: center;
+            }
+
+            .side-control .volume-heading {
+                position: absolute;
+                bottom: calc(100% + 8px);
+                left: 0;
+                right: 0;
+                margin: 0;
+                text-align: center;
+            }
+
+            .media-dial {
+                align-self: center;
+            }
         </style>
     </head>
     <body>
@@ -227,57 +285,76 @@
             </header>
 
             <div class="controls-area">
+
+                <!-- Brillo lado izquierdo -->
+                <section class="side-control" aria-label="Brillo">
+                    <p class="volume-heading">BRILLO</p>
+
+                    <div class="volume-rocker">
+                        <button class="volume-button" type="button"
+                                onclick="cambiarBrillo('subir')"
+                                aria-label="Subir brillo">
+                            <i data-lucide="plus"></i>
+                        </button>
+
+                        <div class="brightness-symbol" aria-hidden="true">
+                            <i data-lucide="sun"></i>
+                        </div>
+
+                        <button class="volume-button" type="button"
+                                onclick="cambiarBrillo('bajar')"
+                                aria-label="Bajar brillo">
+                            <i data-lucide="minus"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Reproducción central -->
                 <section class="media-dial" aria-label="Reproducción">
-                    <button class="skip previous"
-                            type="button"
+                    <button class="skip previous" type="button"
                             onclick="enviarAccion('prevsong')"
                             aria-label="Canción anterior">
                         <i data-lucide="skip-back"></i>
                     </button>
 
-                    <button class="play"
-                            id="playPause"
-                            type="button"
+                    <button class="play" id="playPause" type="button"
                             onclick="enviarAccion('play')"
                             aria-label="Reproducir">
                         <i data-lucide="play"></i>
                     </button>
 
-                    <button class="skip next"
-                            type="button"
+                    <button class="skip next" type="button"
                             onclick="enviarAccion('nextsong')"
                             aria-label="Siguiente canción">
                         <i data-lucide="skip-forward"></i>
                     </button>
                 </section>
-                <section aria-label="Volumen">
+
+                <!-- Volumen lado derecho -->
+                <section class="side-control" aria-label="Volumen">
                     <p class="volume-heading">VOL</p>
 
                     <div class="volume-rocker">
-
-                        <button class="volume-button"
-                                type="button"
+                        <button class="volume-button" type="button"
                                 onclick="enviarAccion('volup')"
                                 aria-label="Subir volumen">
                             <i data-lucide="plus"></i>
                         </button>
 
-                        <button class="volume-button"
-                                id="muteButton"
-                                type="button"
+                        <button class="volume-button" id="muteButton" type="button"
                                 onclick="enviarAccion('mute')"
                                 aria-label="Silenciar">
                             <i data-lucide="volume-off"></i>
                         </button>
 
-                        <button class="volume-button"
-                                type="button"
+                        <button class="volume-button" type="button"
                                 onclick="enviarAccion('voldown')"
                                 aria-label="Bajar volumen">
                             <i data-lucide="minus"></i>
                         </button>
                     </div>
                 </section>
+
             </div>
 
             <p class="player-state" id="estadoReproductor">
@@ -371,6 +448,23 @@
                     mensaje.textContent = "No se pudo enviar el comando";
                 } finally {
                     pendientes.delete(accion);
+                }
+            }
+
+            // Controlar brillo de la pantalla
+            async function cambiarBrillo(direccion) {
+                const mensaje = document.getElementById("mensaje");
+
+                try {
+                    const respuesta = await fetch(`/api/brillo/${direccion}`, {
+                        method: "POST"
+                    });
+
+                    if (!respuesta.ok) throw new Error();
+
+                    mensaje.textContent = "";
+                } catch {
+                    mensaje.textContent = "No se pudo cambiar el brillo";
                 }
             }
         </script>
