@@ -1,9 +1,378 @@
 <!DOCTYPE html>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<button style="width:100%;height:200px;font-size:40px" onclick="fetch('/api/play', {method: 'POST'})">Play / Pausa</button>
-<button style="width:100%;height:200px;font-size:40px" onclick="fetch('/api/volup', {method: 'POST'})">Subir Volumen</button>
-<button style="width:100%;height:200px;font-size:40px" onclick="fetch('/api/voldown', {method: 'POST'})">Bajar Volumen</button>
-<button style="width:100%;height:200px;font-size:40px" onclick="fetch('/api/nextsong', {method: 'POST'})">Siguiente Canción </button>
-<button style="width:100%;height:200px;font-size:40px" onclick="fetch('/api/prevsong', {method: 'POST'})">Canción Anterior</button>
-<button style="width:100%;height:200px;font-size:40px" onclick="fetch('/api/mute', {method: 'POST'})">Silenciar</button>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Mando Remoto</title>
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                min-height: 100svh;
+                padding: 16px;
+                display: grid;
+                place-items: center;
+                background: #171717;
+                color: #eeeeee;
+                font-family: system-ui, sans-serif;
+            }
+
+            .remote {
+                width: min(100%, 400px);
+                padding: 22px;
+                background: #242424;
+                border: 1px solid #383838;
+                border-radius: 24px;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 30px;
+            }
+
+            header h1 {
+                margin: 0;
+                font-size: 19px;
+                font-weight: 600;
+            }
+
+            header svg {
+                width: 22px;
+                height: 22px;
+                color: #aaaaaa;
+            }
+
+            .controls-area {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 50px;
+                align-items: center;
+                gap: 12px;
+            }
+
+            /* Botones generales */
+
+            button {
+                display: grid;
+                place-items: center;
+                padding: 0;
+                border: 0;
+                color: #eeeeee;
+                background: #333333;
+                cursor: pointer;
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            button:active {
+                background: #484848;
+            }
+
+            button:focus-visible {
+                outline: 2px solid #cccccc;
+                outline-offset: 3px;
+            }
+
+            button svg {
+                width: 24px;
+                height: 24px;
+                stroke-width: 1.8;
+                pointer-events: none;
+            }
+
+            /* Control de reproducción */
+
+            .media-dial {
+                position: relative;
+                display: grid;
+                place-items: center;
+                width: 100%;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: #2c2c2c;
+                border: 1px solid #404040;
+            }
+
+            .skip {
+                position: absolute;
+                top: 50%;
+                translate: 0 -50%;
+                width: 24%;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: #383838;
+            }
+
+            .previous {
+                left: 4%;
+            }
+
+            .next {
+                right: 4%;
+            }
+
+            .skip svg {
+                width: 21px;
+                height: 21px;
+            }
+
+            .play {
+                width: 35%;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                color: #222222;
+                background: #dedede;
+            }
+
+            .play:active {
+                background: #bbbbbb;
+            }
+
+            .play svg {
+                width: 32px;
+                height: 32px;
+            }
+
+            /* Volumen lateral */
+
+            .volume-heading {
+                margin: 0 0 8px;
+                text-align: center;
+                color: #aaaaaa;
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+            .volume-rocker {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                padding: 4px;
+                background: #2c2c2c;
+                border: 1px solid #404040;
+                border-radius: 18px;
+            }
+
+            .volume-button {
+                width: 100%;
+                min-height: 44px;
+                border-radius: 13px;
+            }
+
+            .volume-button svg {
+                width: 21px;
+                height: 21px;
+            }
+
+            /* Estado */
+
+            .player-state {
+                margin: 24px 0 0;
+                padding-top: 16px;
+                border-top: 1px solid #383838;
+                color: #aaaaaa;
+                font-size: 13px;
+                text-align: center;
+            }
+
+            .message {
+                margin: 8px 0 0;
+                color: #dcaaaa;
+                font-size: 13px;
+                text-align: center;
+            }
+
+            .message:empty {
+                display: none;
+            }
+
+            @media (max-width: 350px) {
+                body {
+                    padding: 10px;
+                }
+
+                .remote {
+                    padding: 16px;
+                }
+
+                .controls-area {
+                    grid-template-columns: minmax(0, 1fr) 44px;
+                    gap: 8px;
+                }
+
+                .play svg {
+                    width: 25px;
+                    height: 25px;
+                }
+
+                .skip svg {
+                    width: 18px;
+                    height: 18px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main class="remote">
+
+            <header>
+                <i data-lucide="monitor" aria-hidden="true"></i>
+                <h1>Mando Remoto</h1>
+            </header>
+
+            <div class="controls-area">
+                <section class="media-dial" aria-label="Reproducción">
+                    <button class="skip previous"
+                            type="button"
+                            onclick="enviarAccion('prevsong')"
+                            aria-label="Canción anterior">
+                        <i data-lucide="skip-back"></i>
+                    </button>
+
+                    <button class="play"
+                            id="playPause"
+                            type="button"
+                            onclick="enviarAccion('play')"
+                            aria-label="Reproducir">
+                        <i data-lucide="play"></i>
+                    </button>
+
+                    <button class="skip next"
+                            type="button"
+                            onclick="enviarAccion('nextsong')"
+                            aria-label="Siguiente canción">
+                        <i data-lucide="skip-forward"></i>
+                    </button>
+                </section>
+                <section aria-label="Volumen">
+                    <p class="volume-heading">VOL</p>
+
+                    <div class="volume-rocker">
+
+                        <button class="volume-button"
+                                type="button"
+                                onclick="enviarAccion('volup')"
+                                aria-label="Subir volumen">
+                            <i data-lucide="plus"></i>
+                        </button>
+
+                        <button class="volume-button"
+                                id="muteButton"
+                                type="button"
+                                onclick="enviarAccion('mute')"
+                                aria-label="Silenciar">
+                            <i data-lucide="volume-off"></i>
+                        </button>
+
+                        <button class="volume-button"
+                                type="button"
+                                onclick="enviarAccion('voldown')"
+                                aria-label="Bajar volumen">
+                            <i data-lucide="minus"></i>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <p class="player-state" id="estadoReproductor">
+                Control multimedia
+            </p>
+
+            <p class="message" id="mensaje" aria-live="polite"></p>
+        </main>
+
+        <!-- Lucide -->
+        <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+        <script>
+            lucide.createIcons();
+
+            let reproduciendo = false;
+            let silenciado = false;
+
+            const pendientes = new Set();
+
+            // Cambiar el icono de Play/Pausa
+            function cambiarIconoPlay() {
+                const boton = document.getElementById("playPause");
+
+                boton.innerHTML = `
+                <i data-lucide="${reproduciendo ? "pause" : "play"}"></i>
+              `;
+
+                boton.setAttribute(
+                    "aria-label",
+                    reproduciendo ? "Pausar" : "Reproducir"
+                );
+
+                document.getElementById("estadoReproductor").textContent =
+                    reproduciendo ? "Reproduciendo" : "En pausa";
+
+                lucide.createIcons();
+            }
+
+            // Cambiar el icono de Silenciar
+            function cambiarIconoVolumen() {
+                const boton = document.getElementById("muteButton");
+
+                boton.innerHTML = `
+                <i data-lucide="${silenciado ? "volume-2" : "volume-off"}"></i>
+              `;
+
+                boton.setAttribute(
+                    "aria-label",
+                    silenciado ? "Activar sonido" : "Silenciar"
+                );
+
+                lucide.createIcons();
+            }
+
+            // Enviar acciones a Java
+            async function enviarAccion(accion) {
+                const mensaje = document.getElementById("mensaje");
+                const alternable = accion === "play" || accion === "mute";
+
+                if (alternable && pendientes.has(accion)) return;
+
+                if (alternable) {
+                    pendientes.add(accion);
+                }
+
+                try {
+                    const respuesta = await fetch(`/api/${accion}`, {
+                        method: "POST"
+                    });
+
+                    if (!respuesta.ok) {
+                        throw new Error("Error del servidor");
+                    }
+
+                    // Play / Pausa
+                    if (accion === "play") {
+                        reproduciendo = !reproduciendo;
+                        cambiarIconoPlay();
+                    }
+
+                    // Silenciar / Activar sonido
+                    if (accion === "mute") {
+                        silenciado = !silenciado;
+                        cambiarIconoVolumen();
+                    }
+
+                    mensaje.textContent = "";
+
+                } catch {
+                    mensaje.textContent = "No se pudo enviar el comando";
+                } finally {
+                    pendientes.delete(accion);
+                }
+            }
+        </script>
+    </body>
+</html>

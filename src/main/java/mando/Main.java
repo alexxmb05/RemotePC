@@ -19,7 +19,7 @@ public class Main {
     @PostMapping("/api/{accion}")
     public void controlar(@PathVariable String accion) {
         int codigo = switch (accion) {
-            case "play" -> 0xB3;
+            case "play", "pause" -> 0xB3;
             case "volup" -> 0xAF;
             case "voldown" -> 0xAE;
             case "nextsong" -> 0xb0;
